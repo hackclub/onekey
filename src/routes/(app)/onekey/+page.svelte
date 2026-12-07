@@ -130,6 +130,7 @@
 
 <div class="page-header">
 	<h1 class="heading">onekey</h1>
+	<a href="/onekey/configure" class="btn-configure">configure your onekey →</a>
 </div>
 
 <!-- Progress rail -->
@@ -299,6 +300,28 @@
 <style>
 	.page-header {
 		margin-bottom: 1.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.btn-configure {
+		font-size: 0.95rem;
+		font-weight: bold;
+		border-radius: var(--radius-pill);
+		padding: 0.6rem 1.4rem;
+		border: solid var(--border-width);
+		background: var(--color-bg);
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	.btn-configure:hover {
+		border-style: dotted;
+		color: var(--color-text);
+		text-decoration: none;
 	}
 
 	.heading {
