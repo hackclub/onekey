@@ -25,4 +25,3 @@ vite.config.ts.timestamp-*
 # Dev Setup
 .claude
 .vscode
-onepad
