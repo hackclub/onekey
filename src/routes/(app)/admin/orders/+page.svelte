@@ -70,7 +70,17 @@
 	<div class="page-header">
 		<a href="/admin" class="back-link">← admin</a>
 		<h1>orders</h1>
-		<p class="sub">oldest first - fulfill in order shown.</p>
+		<div class="view-tabs">
+			<a href="/admin/orders" class="view-tab" class:active={data.view === 'queue'}>queue</a>
+			<a href="/admin/orders?view=fulfilled" class="view-tab" class:active={data.view === 'fulfilled'}>fulfilled</a>
+		</div>
+		<p class="sub">
+			{#if data.view === 'fulfilled'}
+				most recently fulfilled first - change a status to move it back into the queue.
+			{:else}
+				oldest first - fulfill in order shown.
+			{/if}
+		</p>
 		<div class="header-tools">
 			<input
 				type="text"
@@ -83,7 +93,7 @@
 		</div>
 	</div>
 
-	{#if queue.length > 0}
+	{#if data.view === 'queue' && queue.length > 0}
 		<div class="queue-summary">
 			<div class="stat">
 				<span class="stat-value">{money(queueUsd)}</span>
@@ -111,7 +121,7 @@
 	{/if}
 
 	{#if filteredOrders.length === 0}
-		<p class="empty">{data.orders.length === 0 ? 'no orders yet.' : 'no orders match that id.'}</p>
+		<p class="empty">{data.orders.length === 0 ? (data.view === 'fulfilled' ? 'no fulfilled orders.' : 'no orders yet.') :'no orders match that id.'}</p>
 	{:else}
 		<div class="order-list">
 			{#each filteredOrders as order (order.id)}
@@ -151,6 +161,9 @@
 					<div class="order-meta">
 						<span class="price">{formatHours(order.priceSeconds)}</span>
 						<span class="date">{new Date(order.createdAt).toLocaleDateString()}</span>
+						{#if order.status === 'fulfilled'}
+							<span class="date">fulfilled {new Date(order.updatedAt).toLocaleDateString()}</span>
+						{/if}
 						<span class="order-id">#{order.id}</span>
 					</div>
 
@@ -222,6 +235,31 @@
 		font-size: 0.85rem;
 		color: var(--color-text-soft);
 		margin: 0;
+	}
+
+	.view-tabs {
+		display: flex;
+		gap: 0.35rem;
+		margin: 0.25rem 0;
+	}
+
+	.view-tab {
+		font-size: 0.8rem;
+		padding: 0.3rem 0.7rem;
+		border-radius: 6px;
+		border: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent);
+		color: var(--color-text-soft);
+		text-decoration: none;
+	}
+
+	.view-tab:hover {
+		color: var(--color-text);
+	}
+
+	.view-tab.active {
+		background: var(--color-bg-soft);
+		color: var(--color-text);
+		border-color: color-mix(in srgb, var(--color-text) 40%, transparent);
 	}
 
 	.header-tools {

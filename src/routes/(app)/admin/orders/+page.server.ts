@@ -1,11 +1,12 @@
 import { error, fail } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
 import { shopOrders, shopItems, shopCategories, users } from '$lib/server/db/schema';
-import { eq, asc, notInArray } from 'drizzle-orm';
+import { eq, asc, desc, notInArray } from 'drizzle-orm';
 import { sendSlackDM } from '$lib/server/slack';
 
-export async function load({ locals }) {
+export async function load({ locals, url }) {
 	if (!locals.isAdmin) error(403, 'Forbidden');
+	const view = url.searchParams.get('view') === 'fulfilled' ? 'fulfilled' : 'queue';
 	const orders = await db
 		.select({
 			id: shopOrders.id,
@@ -13,6 +14,7 @@ export async function load({ locals }) {
 			priceSeconds: shopOrders.priceSeconds,
 			selectedOptions: shopOrders.selectedOptions,
 			createdAt: shopOrders.createdAt,
+			updatedAt: shopOrders.updatedAt,
 			itemName: shopItems.name,
 			categoryName: shopCategories.name,
 			categorySlug: shopCategories.slug,
@@ -30,10 +32,16 @@ export async function load({ locals }) {
 		.innerJoin(shopItems, eq(shopOrders.itemId, shopItems.id))
 		.innerJoin(shopCategories, eq(shopItems.categoryId, shopCategories.id))
 		.innerJoin(users, eq(shopOrders.userId, users.id))
-		.where(notInArray(shopOrders.status, ['fulfilled', 'refunded']))
-		.orderBy(asc(shopOrders.createdAt));
+		.where(
+			view === 'fulfilled'
+				? eq(shopOrders.status, 'fulfilled')
+				: notInArray(shopOrders.status, ['fulfilled', 'refunded'])
+		)
+		// queue: oldest first so it's worked in order; fulfilled: most recently
+		// fulfilled first so accidental clicks are right at the top
+		.orderBy(view === 'fulfilled' ? desc(shopOrders.updatedAt) : asc(shopOrders.createdAt));
 
-	return { orders };
+	return { orders, view };
 }
 
 export const actions = {
